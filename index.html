@@ -184,8 +184,8 @@ footer{text-align:center;color:hsl(calc(var(--h) + 5) 20% 60.6%);font-size:10px;
 }
 
 /* ---------- theme: one hue drives everything ---------- */
-@property --h{syntax:'<number>';inherits:true;initial-value:190}
-html{--h:190;transition:--h .7s cubic-bezier(.4,0,.2,1)}
+@property --h{syntax:'<number>';inherits:true;initial-value:46}
+html{--h:46;transition:--h .7s cubic-bezier(.4,0,.2,1)}
 .picker{position:relative;display:flex;gap:2px;padding:5px;border-radius:99px;margin-bottom:12px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .picker button{position:relative;z-index:2;flex:1;appearance:none;border:0;background:none;font:inherit;height:40px;border-radius:99px;
   font-size:12px;font-weight:700;letter-spacing:.01em;color:hsl(var(--h) 25% 42%);display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
@@ -314,7 +314,7 @@ const weak = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigat
 let lite = qLite==='1' ? true : qLite==='0' ? false : store.get('lite')==='1';   // default: mati
 document.documentElement.classList.toggle('lite', lite);
 const liteBtn = $('#liteBtn');
-const liteLabel = () => liteBtn.textContent = 'Mode hemat: ' + (lite ? 'aktif' : 'mati') + ' (ketuk untuk ganti)';
+const liteLabel = () => liteBtn.textContent = 'Mode hemat: ' + (lite ? 'aktif' : 'mati');
 liteBtn.addEventListener('click', () => { lite = !lite; store.set('lite', lite?'1':'0'); document.documentElement.classList.toggle('lite', lite); liteLabel(); $$('.glass').forEach(el => { const s=state.get(el); if(s) s.light = true; }); kick(); });
 liteLabel();
 
@@ -331,11 +331,11 @@ const BASE = [
   [[1,'Informatika'],[2,'Seni Budaya']]
 ];
 const MAJORS = {
-  tkj:  {code:'TKJ',  name:'Teknik Komputer dan Jaringan', hue:190, extra:{0:[[3,'Dasar-Dasar TJKT']], 3:[[2,'K3 & Bisnis TKJ']]}},
-  dkv:  {code:'DKV',  name:'Desain Komunikasi Visual',     hue:268, extra:{0:[[3,'Dasar-Dasar Desain Grafis']], 2:[[3,'Dasar-Dasar Fotografis']], 3:[[2,'K3 & Bisnis DKV']]}},
-  tsm:  {code:'TSM',  name:'Teknik Sepeda Motor',          hue:24,  extra:{0:[[3,'Dasar Elektronik Otomotif']], 1:[[3,'Teknik Dasar Pemeliharaan dan Perbaikan Otomotif']], 2:[[3,'Gambar Teknik']], 3:[[2,'K3 dan Bisnis Bidang Otomotif']]}},
-  farm: {code:'FARM', name:'Farmasi',                      hue:152, extra:{0:[[3,'Teknik Dasar Kefarmasian']], 1:[[3,'Bisnis Teknologi Farmasi']], 2:[[3,'Dasar-Dasar Farmakologi']], 3:[[2,'K3LH'],[3,'Regulasi Bidang Kefarmasian']], 5:[[3,'Tanaman Obat Indonesia']]}},
-  kep:  {code:'KEP',  name:'Keperawatan',                  hue:338, extra:{0:[[3,'Anatomi Fisiologi']], 1:[[3,'Bisnis Layanan Kesehatan']], 2:[[3,'Konsep Dasar Keperawatan']], 3:[[2,'K3LH']]}}
+  tkj:  {code:'TKJ',  name:'Teknik Komputer Jaringan', hue:46, theme:'#fffbe3', extra:{0:[[3,'Dasar-Dasar TJKT']], 3:[[2,'K3 & Bisnis TKJ']]}},
+  dkv:  {code:'DKV',  name:'Desain Komunikasi Visual',     hue:268, theme:'#f6f0ff', extra:{0:[[3,'Dasar-Dasar Desain Grafis']], 2:[[3,'Dasar-Dasar Fotografis']], 3:[[2,'K3 & Bisnis DKV']]}},
+  tsm:  {code:'TSM',  name:'Teknik Sepeda Motor',          hue:24, theme:'#fff3e8',  extra:{0:[[3,'Dasar Elektronik Otomotif']], 1:[[3,'Teknik Dasar Pemeliharaan dan Perbaikan Otomotif']], 2:[[3,'Gambar Teknik']], 3:[[2,'K3 dan Bisnis Bidang Otomotif']]}},
+  farm: {code:'FARM', name:'Farmasi',                      hue:152, theme:'#eafff3', extra:{0:[[3,'Teknik Dasar Kefarmasian']], 1:[[3,'Bisnis Teknologi Farmasi']], 2:[[3,'Dasar-Dasar Farmakologi']], 3:[[2,'K3LH'],[3,'Regulasi Bidang Kefarmasian']], 5:[[3,'Tanaman Obat Indonesia']]}},
+  kep:  {code:'KEP',  name:'Keperawatan',                  hue:338, theme:'#fff0f5', extra:{0:[[3,'Anatomi Fisiologi']], 1:[[3,'Bisnis Layanan Kesehatan']], 2:[[3,'Konsep Dasar Keperawatan']], 3:[[2,'K3LH']]}}
 };
 const ORDER = ['tkj','dkv','tsm','farm','kep'];
 const at = (d,t) => new Date(`2026-12-${String(d).padStart(2,'0')}T${t}:00+07:00`);
@@ -439,6 +439,7 @@ function render(code){
   $('#totalCount').textContent = total;
   $('#note').innerHTML = '<b>Catatan waktu</b><br>Jadwal di atas mengikuti kolom ' + m.code + ' kelas X pada dokumen resmi ASAS I SMK Tunas Bangsa tahun pelajaran 2026/2027. Waktu ditampilkan dalam WIB.';
   document.title = 'Jadwal ASAS • X-' + m.code;
+  const tc = document.querySelector('meta[name=theme-color]'); if(tc) tc.setAttribute('content', m.theme);
   Object.keys(prev).forEach(k => delete prev[k]);
   tick(); kick();
 }
