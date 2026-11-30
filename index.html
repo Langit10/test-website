@@ -204,6 +204,10 @@ html{--h:190;transition:--h .7s cubic-bezier(.4,0,.2,1)}
 .major-name{display:block;margin-top:6px;color:hsl(var(--h) 80% 33%);font-weight:700}
 .linkbtn{appearance:none;border:0;background:none;font:inherit;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
 
+.day-card.glass,.hero.glass,.note.glass{-webkit-backdrop-filter:none;backdrop-filter:none;
+  background:linear-gradient(var(--ang),rgba(255,255,255,.74),rgba(255,255,255,.38))}
+.topbar.glass,.picker.glass,.dock.glass{-webkit-backdrop-filter:blur(12px) saturate(165%);backdrop-filter:blur(12px) saturate(165%)}
+
 /* ---------- lite mode (phones that struggle): no blur on cards ---------- */
 html.lite{transition:none}
 .lite .glass{-webkit-backdrop-filter:none;backdrop-filter:none;
@@ -215,6 +219,16 @@ html.lite{transition:none}
 .lite .orb.o3,.lite .orb.o4{display:none}
 .lite .live-dot::after{animation:none}
 .lite .day-card.today{box-shadow:0 8px 22px hsl(var(--h) 90% 45% / .22),0 0 0 1.5px hsl(var(--h) 85% 58% / .6)}
+.topbar.glass{background:linear-gradient(var(--ang),hsl(var(--h) 85% 30% / .92),hsl(var(--h) 90% 18% / .90));gap:8px;
+  border-color:rgba(255,255,255,.3);
+  box-shadow:0 12px 28px hsl(var(--h) 60% 18% / .30),inset 0 1px 1px rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.08)}
+.topbar.glass::before{background:radial-gradient(150px circle at var(--mx) var(--my),rgba(255,255,255,.26),transparent 65%),linear-gradient(125deg,rgba(255,255,255,.14),transparent 40%)}
+.topbar .brand{font-size:12px;letter-spacing:.03em;min-width:0}
+.topbar .brand .bn{color:#fff;white-space:nowrap;text-shadow:0 1px 6px rgba(0,0,0,.18)}
+.topbar .brand em{font-style:normal;color:hsl(var(--h) 100% 72%);font-weight:800;text-shadow:0 0 14px hsl(var(--h) 100% 60% / .55)}
+.topbar .year-pill{color:#fff;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);flex:none}
+.topbar .brand-mark{flex:none}
+@media (max-width:360px){.topbar .brand{font-size:10px;letter-spacing:.01em}.topbar .brand-mark{width:28px;height:28px;border-radius:10px}.topbar .year-pill{padding:7px 10px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -225,7 +239,7 @@ html.lite{transition:none}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="fx"></defs></svg>
 
 <header class="topbar glass" id="topbar">
-  <div class="brand"><div class="brand-mark">✦</div><span>STUDENT<em>.SPACE</em></span></div>
+  <div class="brand"><div class="brand-mark">✦</div><span class="bn">SMK TUNAS BANGSA <em>(DECES)</em></span></div>
   <div class="year-pill">2026 / 2027</div>
 </header>
 
@@ -330,7 +344,7 @@ const esc = t => t.replace(/&/g,'&amp;');
 
 /* ================= GLASS STATE + EVENTS ================= */
 const state = new Map(), tiltable = new Set(), visible = new Set();
-let running = false, scrollVel = 0, lastY = scrollY, lastT = 0, mouseX = 0, mouseY = 0, px = 0, py = 0, lastMove = 0;
+let fc = 0, running = false, scrollVel = 0, lastY = scrollY, lastT = 0, mouseX = 0, mouseY = 0, px = 0, py = 0, lastMove = 0;
 function kick(){ if(!running){ running = true; lastT = performance.now(); lastY = scrollY; requestAnimationFrame(frame); } }
 
 const vio = new IntersectionObserver(es => { es.forEach(e => { const s = state.get(e.target); if(!s) return; if(e.isIntersecting){ visible.add(e.target); s.light = true; } else visible.delete(e.target); }); kick(); }, {rootMargin:'120px 0px'});
@@ -440,6 +454,7 @@ function frame(now){
   scrollVel += ((y-lastY)/dt*16 - scrollVel)*.2; lastY = y;
   px += (mouseX-px)*.06; py += (mouseY-py)*.06;
   const scrolling = Math.abs(scrollVel) > .03;
+  const sweepNow = ((fc = (fc+1) % 3) === 0);   // repaint the light sweep every 3rd frame only
   let busy = scrolling || (!lite && (Math.abs(mouseX-px) > .002 || Math.abs(mouseY-py) > .002));
   const vh = innerHeight, rects = [];
   visible.forEach(el => rects.push([el, el.getBoundingClientRect()]));
@@ -450,7 +465,7 @@ function frame(now){
   });
   rects.forEach(([el,r]) => {
     const s = state.get(el); if(!s) return;
-    if(!s.hover && !s.press && ((scrolling && !lite) || s.light)){
+    if(!s.hover && !s.press && ((scrolling && !lite && sweepNow) || s.light)){
       const t = clamp((r.top + r.height/2)/vh,0,1);
       el.style.setProperty('--my',(100 - t*100).toFixed(1)+'%');
       el.style.setProperty('--mx',(30 + t*40 + clamp(scrollVel,-6,6)*2).toFixed(1)+'%');
